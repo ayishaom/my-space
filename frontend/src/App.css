@@ -58,3 +58,23 @@ label {
 article button {
   margin-top: 0.5rem;
 }
+.import-controls {
+  margin: 1rem 0 1.5rem;
+}
+
+.import-controls button {
+  padding: 0.7rem 1.2rem;
+}
+
+.import-controls p {
+  margin-top: 0.75rem;
+}
+
+.job-actions {
+  margin-top: 1rem;
+}
+
+article a {
+  display: inline-block;
+  margin-top: 0.5rem;
+}
