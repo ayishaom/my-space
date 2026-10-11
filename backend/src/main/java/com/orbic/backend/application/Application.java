@@ -77,6 +77,18 @@ public Application(
         return notes;
     }
 
+    public void setStatus(ApplicationStatus status) {
+    this.status = status;
+}
+
+    public void setAppliedAt(Instant appliedAt) {
+    this.appliedAt = appliedAt;
+}
+
+    public void setNotes(String notes) {
+    this.notes = notes;
+}  
+
 
 
 }

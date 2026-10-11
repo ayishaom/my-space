@@ -3,6 +3,7 @@ package com.orbic.backend.application;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -35,6 +36,14 @@ public class ApplicationController {
 @GetMapping("/{id}")
 public ResponseEntity<Application>getApplicationById(@PathVariable Long id){
     return ResponseEntity.of(applicationService.getApplicationById(id));
+}
+
+@PatchMapping("/{id}")
+public Application updateApplication(
+    @PathVariable Long id,
+    @Valid @RequestBody UpdateApplicationRequest request
+) {
+    return applicationService.updateApplication(id, request);
 }
 
 

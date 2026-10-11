@@ -7,6 +7,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
+import java.time.Instant;
 
 import com.orbic.backend.job.Job;
 
@@ -50,5 +51,29 @@ public class ApplicationService {
         );
         return applicationRepository.save(application);
     }
+
+    public Application updateApplication(
+    Long id,
+    UpdateApplicationRequest request
+) {
+    Application application = applicationRepository.findById(id)
+        .orElseThrow(() -> new ResponseStatusException(
+            HttpStatus.NOT_FOUND,
+            "Application not found"
+        ));
+
+    ApplicationStatus previousStatus = application.getStatus();
+    ApplicationStatus newStatus = request.status();
+
+    application.setStatus(newStatus);
+    application.setNotes(request.notes());
+
+    if (newStatus == ApplicationStatus.APPLIED
+            && application.getAppliedAt() == null) {
+        application.setAppliedAt(Instant.now());
+    }
+
+    return applicationRepository.save(application);
+}
     
 }
