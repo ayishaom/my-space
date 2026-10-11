@@ -2,6 +2,7 @@ import './App.css';
 import { useEffect, useState } from 'react';
 import type { Job } from './types/job';
 import type { Application } from './types/application';
+import ApplicationTracker from './components/ApplicationTracker';
 
 function App() {
   const [jobs, setJobs] = useState<Job[]>([]);
@@ -59,6 +60,38 @@ async function handleSaveJob(jobId: number) {
 function isJobSaved(jobId: number): boolean {
   return applications.some((application) => application.job.id === jobId);
 }
+
+
+
+async function handleUpdateApplication(
+  id: number,
+  status: Application['status'],
+  notes: string
+): Promise<void> {
+  const response = await fetch(`/api/applications/${id}`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      status,
+      notes,
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error('Failed to update application');
+  }
+
+  const updatedApplication: Application = await response.json();
+
+  setApplications((previous) =>
+    previous.map((application) =>
+      application.id === id ? updatedApplication : application
+    )
+  );
+}
+
 
   useEffect(() => {
     fetch('/api/jobs')
@@ -141,6 +174,10 @@ function isJobSaved(jobId: number): boolean {
           </article>
         ))}
       </section>
+      <ApplicationTracker
+         applications={applications}
+         onUpdate={handleUpdateApplication}
+       />
     </main>
   );
 }
