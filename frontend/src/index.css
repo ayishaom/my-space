@@ -19,3 +19,20 @@ button,
 input {
   font: inherit;
 }
+
+
+.matches-section {
+  margin-top: 2rem;
+}
+
+.matches-section progress {
+  display: block;
+  width: 100%;
+  max-width: 350px;
+  height: 12px;
+  margin: 0.75rem 0;
+}
+
+.matches-section article {
+  margin-bottom: 1rem;
+}

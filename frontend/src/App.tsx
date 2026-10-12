@@ -1,9 +1,13 @@
 
 import './App.css';
+
 import { useEffect, useState } from 'react';
+
 import type { Job } from './types/job';
 import type { Application } from './types/application';
+
 import ApplicationTracker from './components/ApplicationTracker';
+import JobMatches from './components/JobMatches';
 
 function App() {
   const [jobs, setJobs] = useState<Job[]>([]);
@@ -18,7 +22,9 @@ function App() {
   const [importing, setImporting] = useState(false);
   const [importMessage, setImportMessage] = useState<string | null>(null);
 
-  // Filter jobs by title or company
+  const [matchesRefreshKey, setMatchesRefreshKey] = useState(0);
+
+  // Search jobs by title or company
   const filteredJobs = jobs.filter((job) => {
     const query = search.trim().toLowerCase();
 
@@ -28,15 +34,15 @@ function App() {
     );
   });
 
-  // Check whether a job has already been saved
+  // Check whether a job is already tracked
   function isJobSaved(jobId: number): boolean {
     return applications.some(
       (application) => application.job.id === jobId
     );
   }
 
-  // Save a job as an application
-  async function handleSaveJob(jobId: number) {
+  // Save a job
+  async function handleSaveJob(jobId: number): Promise<void> {
     setSaveMessage(null);
 
     try {
@@ -78,8 +84,8 @@ function App() {
     }
   }
 
-  // Import jobs from Remotive through the backend
-  async function handleImportJobs() {
+  // Import new jobs from Remotive
+  async function handleImportJobs(): Promise<void> {
     setImporting(true);
     setImportMessage(null);
 
@@ -101,7 +107,7 @@ function App() {
 
       const result: { imported: number } = await response.json();
 
-      // Fetch the updated jobs from PostgreSQL
+      // Refresh the dashboard
       const jobsResponse = await fetch('/api/jobs');
 
       if (!jobsResponse.ok) {
@@ -114,6 +120,9 @@ function App() {
 
       setJobs(updatedJobs);
       setError(null);
+
+      // Refresh the Best Matches section too
+      setMatchesRefreshKey((previous) => previous + 1);
 
       setImportMessage(
         `${result.imported} new job${
@@ -131,7 +140,7 @@ function App() {
     }
   }
 
-  // Update an application's status and notes
+  // Update an existing application
   async function handleUpdateApplication(
     id: number,
     status: Application['status'],
@@ -163,7 +172,7 @@ function App() {
     );
   }
 
-  // Load jobs when the dashboard opens
+  // Load jobs on startup
   useEffect(() => {
     fetch('/api/jobs')
       .then((response) => {
@@ -188,7 +197,7 @@ function App() {
       });
   }, []);
 
-  // Load tracked applications
+  // Load saved applications
   useEffect(() => {
     fetch('/api/applications')
       .then((response) => {
@@ -223,13 +232,14 @@ function App() {
         Tracked applications: {applications.length}
       </p>
 
+      {/* Available jobs */}
       <section>
         <h3>Available Jobs</h3>
 
         <div className="import-controls">
           <button
             type="button"
-            onClick={handleImportJobs}
+            onClick={() => void handleImportJobs()}
             disabled={importing}
           >
             {importing ? 'Importing...' : 'Import Jobs'}
@@ -294,7 +304,7 @@ function App() {
               <div className="job-actions">
                 <button
                   type="button"
-                  onClick={() => handleSaveJob(job.id)}
+                  onClick={() => void handleSaveJob(job.id)}
                   disabled={isJobSaved(job.id)}
                 >
                   {isJobSaved(job.id)
@@ -306,6 +316,14 @@ function App() {
           ))}
       </section>
 
+      {/* Day 6: Job matching */}
+      <JobMatches
+        onSaveJob={handleSaveJob}
+        isJobSaved={isJobSaved}
+        refreshKey={matchesRefreshKey}
+      />
+
+      {/* Application tracker */}
       <ApplicationTracker
         applications={applications}
         onUpdate={handleUpdateApplication}
