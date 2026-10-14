@@ -16,17 +16,22 @@ import java.util.regex.Pattern;
 @Service
 public class JobMatchingService {
 
+    private final JobEligibilityService eligibilityService;
     private final JobRepository jobRepository;
     private final MatchingProfile profile =
         MatchingProfile.defaultProfile();
 
-    public JobMatchingService(JobRepository jobRepository) {
+    public JobMatchingService(
+        JobRepository jobRepository,
+        JobEligibilityService eligibilityService) {
         this.jobRepository = jobRepository;
+        this.eligibilityService = eligibilityService;
     }
 
     public List<JobMatch> getMatches() {
         return jobRepository.findAll()
             .stream()
+            .filter(eligibilityService::isEligible)
             .map(this::scoreJob)
             .sorted(
                 Comparator.comparingInt(JobMatch::score)

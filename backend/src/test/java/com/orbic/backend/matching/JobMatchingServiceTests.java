@@ -13,7 +13,10 @@ import static org.mockito.Mockito.mock;
 class JobMatchingServiceTests {
 
     private final JobMatchingService service =
-        new JobMatchingService(mock(JobRepository.class));
+        new JobMatchingService(
+            mock(JobRepository.class),
+            new JobEligibilityService()
+         );
 
     @Test
     void internshipWithRelevantSkillsScoresHighly() {

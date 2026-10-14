@@ -1,3 +1,4 @@
+
 package com.orbic.backend.job;
 
 import jakarta.persistence.Entity;
@@ -6,16 +7,16 @@ import jakarta.persistence.Id;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Column;
-import java.time.Instant;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.EnumType;
 
+import java.time.Instant;
+import java.time.LocalDate;
+
 @Entity
 @Table(name = "jobs")
-
-
-
 public class Job {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -24,17 +25,17 @@ public class Job {
     private String title;
 
     @Column(name = "company", nullable = false, length = 255)
-    private String company; 
+    private String company;
 
     @Column(name = "location", nullable = false, length = 255)
     private String location;
-    
+
     @Enumerated(EnumType.STRING)
     @Column(name = "type", nullable = false, length = 50)
     private JobType type;
 
     @Column(name = "url", nullable = false, length = 2048, unique = true)
-    private String url; 
+    private String url;
 
     @Column(name = "description")
     private String description;
@@ -47,21 +48,34 @@ public class Job {
         nullable = false,
         insertable = false,
         updatable = false
-        )
+    )
     private Instant discoveredAt;
 
-    public Job(){
+    @Column(name = "application_deadline")
+    private LocalDate applicationDeadline;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "work_arrangement", length = 20)
+    private WorkArrangement workArrangement;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "experience_level", length = 20)
+    private ExperienceLevel experienceLevel;
+
+    // Required by JPA
+    public Job() {
     }
 
+    // Existing constructor used by the importers and tests
     public Job(
-         String title,
-         String company,
-         String location,
-         JobType type,
-         String url,
-         String description,
-         String source
-    ){
+        String title,
+        String company,
+        String location,
+        JobType type,
+        String url,
+        String description,
+        String source
+    ) {
         this.title = title;
         this.company = company;
         this.location = location;
@@ -69,53 +83,75 @@ public class Job {
         this.url = url;
         this.description = description;
         this.source = source;
-
-        
-   
     }
 
-    public Long getId(){
-     return id;
+    // Getters
+
+    public Long getId() {
+        return id;
     }
 
-    public String getTitle(){
-     return title;
-   }
+    public String getTitle() {
+        return title;
+    }
 
-   public String getCompany(){
-     return company;
-   }
+    public String getCompany() {
+        return company;
+    }
 
-   public String getLocation(){
-     return location;
-   }
+    public String getLocation() {
+        return location;
+    }
 
-   public JobType getType(){
-     return type;
-   }
+    public JobType getType() {
+        return type;
+    }
 
-   public String getUrl(){
-     return url;
-   }
+    public String getUrl() {
+        return url;
+    }
 
-   public String getDescription(){
-     return description;
-   }
+    public String getDescription() {
+        return description;
+    }
 
-   public String getSource(){
-     return source;
-   }
+    public String getSource() {
+        return source;
+    }
 
-   public Instant getDiscoveredAt(){
-     return discoveredAt;
-   }
+    public Instant getDiscoveredAt() {
+        return discoveredAt;
+    }
 
-   
-    
+    public LocalDate getApplicationDeadline() {
+        return applicationDeadline;
+    }
 
+    public WorkArrangement getWorkArrangement() {
+        return workArrangement;
+    }
 
+    public ExperienceLevel getExperienceLevel() {
+        return experienceLevel;
+    }
 
-    
+    // Setters for the new job details
+
+    public void setApplicationDeadline(
+        LocalDate applicationDeadline
+    ) {
+        this.applicationDeadline = applicationDeadline;
+    }
+
+    public void setWorkArrangement(
+        WorkArrangement workArrangement
+    ) {
+        this.workArrangement = workArrangement;
+    }
+
+    public void setExperienceLevel(
+        ExperienceLevel experienceLevel
+    ) {
+        this.experienceLevel = experienceLevel;
+    }
 }
-
-
