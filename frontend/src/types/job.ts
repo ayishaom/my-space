@@ -8,4 +8,23 @@ export type Job = {
   description: string | null;
   source: string;
   discoveredAt: string;
+
+   applicationDeadline: string | null;
+
+  workArrangement:
+    | 'ONSITE'
+    | 'HYBRID'
+    | 'REMOTE'
+    | 'UNKNOWN'
+    | null;
+
+  experienceLevel:
+    | 'INTERNSHIP'
+    | 'GRADUATE'
+    | 'JUNIOR'
+    | 'UNSPECIFIED'
+    | null;
+
+
+
 };

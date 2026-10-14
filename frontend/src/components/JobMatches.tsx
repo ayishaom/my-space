@@ -1,6 +1,8 @@
 
 import { useEffect, useState } from 'react';
+
 import type { JobMatch } from '../types/jobMatch';
+import JobCard from './JobCard';
 
 type Props = {
   onSaveJob: (jobId: number) => Promise<void>;
@@ -60,12 +62,16 @@ export default function JobMatches({
 
   return (
     <section className="matches-section">
-      <h3>Best Matches</h3>
+      <div className="section-heading">
+        <div>
+          <h3>Best Matches</h3>
 
-      <p>
-        Jobs ranked by your skills, experience level,
-        and preferred locations.
-      </p>
+          <p>
+            Jobs ranked by your skills, experience level,
+            and preferred locations.
+          </p>
+        </div>
+      </div>
 
       {loading && <p>Calculating matches...</p>}
 
@@ -75,56 +81,20 @@ export default function JobMatches({
         <p>No jobs available to match yet.</p>
       )}
 
-      {!loading &&
-        !error &&
-        matches.map((match) => (
-          <article key={match.job.id}>
-            <h4>{match.job.title}</h4>
-
-            <p>
-              {match.job.company} — {match.job.location}
-            </p>
-
-            <p>
-              <strong>
-                Match Score: {match.score}/100
-              </strong>
-            </p>
-
-            <progress
-              value={match.score}
-              max={100}
-              aria-label={`Match score for ${match.job.title}`}
+      {!loading && !error && (
+        <div className="job-grid">
+          {matches.map((match) => (
+            <JobCard
+              key={match.job.id}
+              job={match.job}
+              onSaveJob={onSaveJob}
+              isSaved={isJobSaved(match.job.id)}
+              score={match.score}
+              reasons={match.reasons}
             />
-
-            <p>
-              <strong>Why it matches:</strong>{' '}
-              {match.reasons.length > 0
-                ? match.reasons.join(' · ')
-                : 'No matching criteria found'}
-            </p>
-
-            <a
-              href={match.job.url}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              View Original Listing
-            </a>
-
-            <div className="job-actions">
-              <button
-                type="button"
-                onClick={() => void onSaveJob(match.job.id)}
-                disabled={isJobSaved(match.job.id)}
-              >
-                {isJobSaved(match.job.id)
-                  ? 'Saved'
-                  : 'Save Job'}
-              </button>
-            </div>
-          </article>
-        ))}
+          ))}
+        </div>
+      )}
     </section>
   );
 }
