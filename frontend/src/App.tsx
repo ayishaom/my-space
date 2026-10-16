@@ -8,7 +8,7 @@ import type { Application } from './types/application';
 
 import ApplicationTracker from './components/ApplicationTracker';
 import JobMatches from './components/JobMatches';
-
+import Tasks from './components/Tasks';
 function App() {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [applications, setApplications] = useState<Application[]>([]);
@@ -328,7 +328,10 @@ function App() {
         applications={applications}
         onUpdate={handleUpdateApplication}
       />
-    </main>
+
+      
+      <Tasks applications={applications} />
+     </main>
   );
 }
 
