@@ -91,5 +91,23 @@ void acceptsJobOpenToJuniorAndSeniorCandidates() {
 }
 
 
+@Test
+void inactiveJobIsNotEligible() {
+    Job job = new Job(
+        "Junior Java Developer",
+        "Example Norway AS",
+        "Oslo, Norway",
+        JobType.FULL_TIME,
+        "https://example.com/jobs/123",
+        "Entry-level Java developer position.",
+        "NAV"
+    );
+
+    job.setActive(false);
+
+    assertFalse(service.isEligible(job));
+}
+
+
 
 }

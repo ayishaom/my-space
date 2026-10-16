@@ -67,6 +67,11 @@ public class JobEligibilityService {
         String description = normalize(job.getDescription());
         String location = normalize(job.getLocation());
 
+
+        if (job == null || !job.isActive()){
+            return false;
+        }
+
         if (title.isBlank()) {
             return false;
         }

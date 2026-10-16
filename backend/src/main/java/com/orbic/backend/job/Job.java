@@ -62,6 +62,12 @@ public class Job {
     @Column(name = "experience_level", length = 20)
     private ExperienceLevel experienceLevel;
 
+    @Column(nullable = false)
+    private boolean active = true;
+
+    @Column(name = "external_id", length = 255)
+    private String externalId;
+
     // Required by JPA
     public Job() {
     }
@@ -133,6 +139,22 @@ public class Job {
 
     public ExperienceLevel getExperienceLevel() {
         return experienceLevel;
+    }
+
+    public boolean isActive(){
+      return active;
+    }
+
+    public void setActive(boolean active){
+      this.active = active;
+    }
+
+    public String getExernalId(){
+      return externalId;
+    }
+
+    public void setExternalId(String externalId){
+      this.externalId = externalId;
     }
 
     // Setters for the new job details
