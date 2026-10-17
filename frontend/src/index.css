@@ -36,3 +36,76 @@ input {
 .matches-section article {
   margin-bottom: 1rem;
 }
+
+/* Day 8: Reminder Center */
+
+.reminders-section {
+  margin-top: 2rem;
+}
+
+.reminders-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.reminder-count {
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.reminder-list {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.reminder-card {
+  padding: 1rem;
+  border: 1px solid #cbd5e1;
+  border-left: 4px solid #94a3b8;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #1f2937;
+}
+
+.reminder-card-header {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.reminder-card h3 {
+  margin: 0.75rem 0 0.4rem;
+}
+
+.reminder-upcoming {
+  border-left-color: #3b82f6;
+}
+
+.reminder-due_today {
+  border-left-color: #f59e0b;
+}
+
+.reminder-overdue {
+  border-left-color: #ef4444;
+}
+
+.reminder-overdue .reminder-card-header strong {
+  color: #b91c1c;
+}
+
+.reminder-due_today .reminder-card-header strong {
+  color: #92400e;
+}
+
+.reminder-upcoming .reminder-card-header strong {
+  color: #1d4ed8;
+}

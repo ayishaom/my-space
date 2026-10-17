@@ -9,6 +9,7 @@ import type { Application } from './types/application';
 import ApplicationTracker from './components/ApplicationTracker';
 import JobMatches from './components/JobMatches';
 import Tasks from './components/Tasks';
+import ReminderCenter from './components/ReminderCenter';
 function App() {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [applications, setApplications] = useState<Application[]>([]);
@@ -328,7 +329,7 @@ function App() {
         applications={applications}
         onUpdate={handleUpdateApplication}
       />
-
+       <ReminderCenter />
       
       <Tasks applications={applications} />
      </main>
