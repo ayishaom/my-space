@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 
 import type { Application } from '../types/application';
@@ -6,6 +7,8 @@ import type {
   TaskPriority,
   CreateTaskRequest,
 } from '../types/task';
+
+import { authFetch } from '../api/auth';
 
 type TasksProps = {
   applications: Application[];
@@ -85,7 +88,7 @@ function Tasks({ applications }: TasksProps) {
     };
 
     try {
-      const response = await fetch('/api/tasks', {
+      const response = await authFetch('/api/tasks', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -123,7 +126,7 @@ function Tasks({ applications }: TasksProps) {
     setMessage(null);
 
     try {
-      const response = await fetch(`/api/tasks/${task.id}`, {
+      const response = await authFetch(`/api/tasks/${task.id}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -167,7 +170,7 @@ function Tasks({ applications }: TasksProps) {
     setMessage(null);
 
     try {
-      const response = await fetch(`/api/tasks/${taskId}`, {
+      const response = await authFetch(`/api/tasks/${taskId}`, {
         method: 'DELETE',
       });
 
@@ -236,6 +239,7 @@ function Tasks({ applications }: TasksProps) {
   return (
     <section className="tasks-section">
       <h2>My Tasks</h2>
+
       <p>
         Manage your deadlines, job applications, and personal goals.
       </p>
@@ -248,7 +252,10 @@ function Tasks({ applications }: TasksProps) {
 
       <h3>Create Task</h3>
 
-      <form className="task-form" onSubmit={(event) => void handleCreateTask(event)}>
+      <form
+        className="task-form"
+        onSubmit={(event) => void handleCreateTask(event)}
+      >
         <label>
           Task title
           <input

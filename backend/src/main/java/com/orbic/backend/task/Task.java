@@ -6,6 +6,7 @@ import jakarta.persistence.*;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import com.orbic.backend.auth.User;
 
 @Entity
 @Table(name = "tasks")
@@ -38,6 +39,10 @@ public class Task {
     @org.hibernate.annotations.CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
 
     protected Task() {
     
@@ -110,4 +115,12 @@ public class Task {
     public Instant getCreatedAt() {
         return createdAt;
     }
+
+    public User getUser() {
+        return user;
+}
+
+    public void setUser(User user) {
+        this.user = user;
+}
 }

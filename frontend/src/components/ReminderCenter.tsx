@@ -1,6 +1,9 @@
+
 import { useEffect, useState } from 'react';
 
 import type { Reminder, ReminderType } from '../types/reminder';
+
+import { authFetch } from '../api/auth';
 
 const POLL_INTERVAL_MS = 60_000;
 
@@ -71,7 +74,7 @@ function ReminderCenter() {
     setError(null);
 
     try {
-      const response = await fetch(`/api/reminders/${id}/dismiss`, {
+      const response = await authFetch(`/api/reminders/${id}/dismiss`, {
         method: 'PATCH',
       });
 
@@ -108,18 +111,18 @@ function ReminderCenter() {
   return (
     <section className="reminders-section">
       <div className="reminders-heading">
-  <h2>
-    <span aria-hidden="true">🔔 </span>
-    Notifications
-  </h2>
+        <h2>
+          <span aria-hidden="true">🔔 </span>
+          Notifications
+        </h2>
 
-  <span
-    className="reminder-count"
-    aria-label={`${reminders.length} active notifications`}
-  >
-    {reminders.length} active
-  </span>
-</div>
+        <span
+          className="reminder-count"
+          aria-label={`${reminders.length} active notifications`}
+        >
+          {reminders.length} active
+        </span>
+      </div>
 
       <p>
         Tasks that need your attention, including upcoming and overdue deadlines.

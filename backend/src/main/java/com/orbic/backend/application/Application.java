@@ -15,6 +15,10 @@ import jakarta.persistence.EnumType;
 import com.orbic.backend.job.Job;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.FetchType;
+import com.orbic.backend.auth.User;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import java.time.Instant;
 
@@ -25,9 +29,13 @@ public class Application {
 @GeneratedValue(strategy = GenerationType.IDENTITY)
 private Long id;
 
-@OneToOne
-@JoinColumn (name = "job_id", nullable = false)
+@ManyToOne(fetch = FetchType.LAZY)
+@JoinColumn(name = "job_id", nullable = false)
 private Job job;
+
+@ManyToOne(fetch = FetchType.LAZY, optional = false)
+@JoinColumn(name = "user_id", nullable = false)
+private User user;
 
 @Enumerated(EnumType.STRING)
 @Column(name = "status", nullable = false, length = 50)
@@ -88,6 +96,14 @@ public Application(
     public void setNotes(String notes) {
     this.notes = notes;
 }  
+    @JsonIgnore
+    public User getUser() {
+        return user;
+}
+
+    public void setUser(User user) {
+        this.user = user;
+}
 
 
 

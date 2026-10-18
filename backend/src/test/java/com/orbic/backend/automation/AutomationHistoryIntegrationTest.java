@@ -1,4 +1,3 @@
-
 package com.orbic.backend.automation;
 
 import org.junit.jupiter.api.Test;
@@ -19,50 +18,88 @@ class AutomationHistoryIntegrationTest {
     @Test
     void deletingGeneratedTaskPreservesAutomationHistory() {
 
-        // Use existing database records created by the test setup.
-        // This test verifies the foreign key behavior introduced in V9.
+        // Create an independent test user.
+        Long userId = jdbcTemplate.queryForObject(
+                """
+                INSERT INTO users (email, password_hash)
+                VALUES (?, ?)
+                RETURNING id
+                """,
+                Long.class,
+                "automation-history-test@orbic.local",
+                "test-password-hash"
+        );
 
+        assertNotNull(userId);
+
+        // Create an independent test job.
+        Long jobId = jdbcTemplate.queryForObject(
+                """
+                INSERT INTO jobs
+                    (title, company, location, type, url, source)
+                VALUES
+                    (?, ?, ?, ?, ?, ?)
+                RETURNING id
+                """,
+                Long.class,
+                "Automation History Test Job",
+                "Orbic Test Company",
+                "Remote",
+                "FULL_TIME",
+                "https://example.com/orbic/automation-history-test",
+                "TEST"
+        );
+
+        assertNotNull(jobId);
+
+        // Create an application belonging to the test user.
         Long applicationId = jdbcTemplate.queryForObject(
-                "SELECT id FROM applications ORDER BY id LIMIT 1",
-                Long.class
+                """
+                INSERT INTO applications (job_id, status, user_id)
+                VALUES (?, ?, ?)
+                RETURNING id
+                """,
+                Long.class,
+                jobId,
+                "SAVED",
+                userId
         );
 
         assertNotNull(applicationId);
 
-        // Create a task associated with an existing application.
+        // Create a generated task owned by the same user.
         Long taskId = jdbcTemplate.queryForObject(
                 """
                 INSERT INTO tasks
                     (title, description, due_date, priority,
-                     completed, application_id, created_at)
+                     completed, application_id, user_id, created_at)
                 VALUES
-                    ('History regression task',
-                     'Verify preserved automation history',
-                     CURRENT_DATE,
-                     'MEDIUM',
-                     false,
-                     ?,
-                     NOW())
+                    (?, ?, CURRENT_DATE, ?, false, ?, ?, NOW())
                 RETURNING id
                 """,
                 Long.class,
-                applicationId
+                "History regression task",
+                "Verify preserved automation history",
+                "MEDIUM",
+                applicationId,
+                userId
         );
 
         assertNotNull(taskId);
 
+        // Record the automation execution.
         Long executionId = jdbcTemplate.queryForObject(
                 """
                 INSERT INTO automation_executions
                     (application_id, rule_key, task_id, task_title)
-                VALUES
-                    (?, 'HISTORY_REGRESSION_TEST', ?,
-                     'History regression task')
+                VALUES (?, ?, ?, ?)
                 RETURNING id
                 """,
                 Long.class,
                 applicationId,
-                taskId
+                "HISTORY_REGRESSION_TEST",
+                taskId,
+                "History regression task"
         );
 
         assertNotNull(executionId);

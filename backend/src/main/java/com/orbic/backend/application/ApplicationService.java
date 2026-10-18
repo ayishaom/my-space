@@ -1,5 +1,8 @@
+
 package com.orbic.backend.application;
 
+import com.orbic.backend.auth.CurrentUserService;
+import com.orbic.backend.auth.User;
 import com.orbic.backend.automation.AutomationService;
 import com.orbic.backend.job.Job;
 import com.orbic.backend.job.JobRepository;
@@ -19,36 +22,48 @@ public class ApplicationService {
     private final ApplicationRepository applicationRepository;
     private final JobRepository jobRepository;
     private final AutomationService automationService;
+    private final CurrentUserService currentUserService;
 
     public ApplicationService(
             ApplicationRepository applicationRepository,
             JobRepository jobRepository,
-            AutomationService automationService
+            AutomationService automationService,
+            CurrentUserService currentUserService
     ) {
         this.applicationRepository = applicationRepository;
         this.jobRepository = jobRepository;
         this.automationService = automationService;
+        this.currentUserService = currentUserService;
     }
 
     @Transactional(readOnly = true)
     public List<Application> getAllApplications() {
-        return applicationRepository.findAll();
+        Long userId = currentUserService.requireCurrentUser().getId();
+
+        return applicationRepository.findAllByUser_Id(userId);
     }
 
     @Transactional(readOnly = true)
     public Optional<Application> getApplicationById(Long id) {
-        return applicationRepository.findById(id);
+        Long userId = currentUserService.requireCurrentUser().getId();
+
+        return applicationRepository.findByIdAndUser_Id(id, userId);
     }
 
     @Transactional
     public Application createApplication(CreateApplicationRequest request) {
+        User user = currentUserService.requireCurrentUser();
+
         Job job = jobRepository.findById(request.jobId())
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Job not found"
                 ));
 
-        if (applicationRepository.existsByJob_Id(request.jobId())) {
+        if (applicationRepository.existsByJob_IdAndUser_Id(
+                request.jobId(),
+                user.getId()
+        )) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "An application already exists for this job"
@@ -61,6 +76,9 @@ public class ApplicationService {
                 null,
                 request.notes()
         );
+
+        // Every new application belongs to the logged-in user.
+        application.setUser(user);
 
         Application savedApplication =
                 applicationRepository.save(application);
@@ -80,11 +98,14 @@ public class ApplicationService {
             Long id,
             UpdateApplicationRequest request
     ) {
-        Application application = applicationRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Application not found"
-                ));
+        Long userId = currentUserService.requireCurrentUser().getId();
+
+        Application application =
+                applicationRepository.findByIdAndUser_Id(id, userId)
+                        .orElseThrow(() -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Application not found"
+                        ));
 
         ApplicationStatus previousStatus = application.getStatus();
         ApplicationStatus newStatus = request.status();

@@ -3,6 +3,7 @@ package com.orbic.backend.reminder;
 
 import com.orbic.backend.task.Task;
 import com.orbic.backend.task.TaskRepository;
+import com.orbic.backend.auth.CurrentUserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -20,15 +21,18 @@ public class ReminderService {
     private final TaskRepository taskRepository;
     private final JdbcTemplate jdbcTemplate;
     private final Clock clock;
+    private final CurrentUserService currentUserService;
 
     public ReminderService(
             ReminderRepository reminderRepository,
             TaskRepository taskRepository,
-            JdbcTemplate jdbcTemplate
+            JdbcTemplate jdbcTemplate,
+            CurrentUserService currentUserService
     ) {
         this.reminderRepository = reminderRepository;
         this.taskRepository = taskRepository;
         this.jdbcTemplate = jdbcTemplate;
+         this.currentUserService = currentUserService;
         this.clock = Clock.systemDefaultZone();
     }
 
@@ -76,7 +80,10 @@ public class ReminderService {
     public List<ReminderResponse> getActiveReminders() {
         LocalDate today = LocalDate.now(clock);
 
-        return reminderRepository.findByDismissedFalseOrderByCreatedAtDesc()
+        Long userId = currentUserService.requireCurrentUser().getId();
+
+        return reminderRepository
+           .findByDismissedFalseAndTask_User_IdOrderByCreatedAtDesc(userId)
                 .stream()
                 .filter(reminder -> {
                     Task task = reminder.getTask();
@@ -96,7 +103,10 @@ public class ReminderService {
 
     @Transactional
     public ReminderResponse dismissReminder(Long id) {
-        Reminder reminder = reminderRepository.findById(id)
+        Long userId = currentUserService.requireCurrentUser().getId();
+
+        Reminder reminder = reminderRepository
+                .findByIdAndTask_User_Id(id, userId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Reminder not found: " + id

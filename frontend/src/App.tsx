@@ -12,6 +12,8 @@ import Tasks from './components/Tasks';
 import ReminderCenter from './components/ReminderCenter';
 import ActivityTimeline from './components/ActivityTimeline';
 
+import { authFetch } from './api/auth';
+
 function App() {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [applications, setApplications] = useState<Application[]>([]);
@@ -50,7 +52,7 @@ function App() {
     setSaveMessage(null);
 
     try {
-      const response = await fetch('/api/applications', {
+      const response = await authFetch('/api/applications', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -97,7 +99,7 @@ function App() {
     setImportMessage(null);
 
     try {
-      const response = await fetch('/api/jobs/import', {
+      const response = await authFetch('/api/jobs/import', {
         method: 'POST',
       });
 
@@ -153,7 +155,7 @@ function App() {
     status: Application['status'],
     notes: string
   ): Promise<void> {
-    const response = await fetch(`/api/applications/${id}`, {
+    const response = await authFetch(`/api/applications/${id}`, {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',

@@ -1,3 +1,6 @@
 # JVM crash/error logs
 hs_err_pid*.log
 replay_pid*.log
+
+# Local database backups
+*.dump

@@ -3,6 +3,9 @@ package com.orbic.backend.task;
 
 import com.orbic.backend.application.Application;
 import com.orbic.backend.application.ApplicationRepository;
+import com.orbic.backend.auth.CurrentUserService;
+import com.orbic.backend.auth.User;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,18 +18,23 @@ public class TaskService {
 
     private final TaskRepository taskRepository;
     private final ApplicationRepository applicationRepository;
+    private final CurrentUserService currentUserService;
 
     public TaskService(
             TaskRepository taskRepository,
-            ApplicationRepository applicationRepository
+            ApplicationRepository applicationRepository,
+            CurrentUserService currentUserService
     ) {
         this.taskRepository = taskRepository;
         this.applicationRepository = applicationRepository;
+        this.currentUserService = currentUserService;
     }
 
     @Transactional(readOnly = true)
     public List<TaskResponse> getAllTasks() {
-        return taskRepository.findAll()
+        Long userId = currentUserService.requireCurrentUser().getId();
+
+        return taskRepository.findAllByUser_Id(userId)
                 .stream()
                 .map(TaskResponse::from)
                 .toList();
@@ -39,13 +47,18 @@ public class TaskService {
 
     @Transactional
     public TaskResponse createTask(TaskRequest request) {
+        User user = currentUserService.requireCurrentUser();
+
         String title = validateTitle(request.title());
 
         Application application = null;
 
         if (request.applicationId() != null) {
             application = applicationRepository
-                    .findById(request.applicationId())
+                    .findByIdAndUser_Id(
+                            request.applicationId(),
+                            user.getId()
+                    )
                     .orElseThrow(() -> new ResponseStatusException(
                             HttpStatus.BAD_REQUEST,
                             "Application not found: " + request.applicationId()
@@ -59,6 +72,8 @@ public class TaskService {
                 request.priority(),
                 application
         );
+
+        task.setUser(user);
 
         return TaskResponse.from(taskRepository.save(task));
     }
@@ -97,7 +112,9 @@ public class TaskService {
     }
 
     private Task findTask(Long id) {
-        return taskRepository.findById(id)
+        Long userId = currentUserService.requireCurrentUser().getId();
+
+        return taskRepository.findByIdAndUser_Id(id, userId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Task not found: " + id

@@ -1,3 +1,4 @@
+
 package com.orbic.backend.automation;
 
 import com.orbic.backend.application.Application;
@@ -88,24 +89,25 @@ public class AutomationService {
         }
 
         // Reserve the unique rule before creating its task.
-        // If this application/rule already exists, nothing happens.
+        // If this application/rule already exists, do nothing.
         int reserved = jdbcTemplate.update(
-        """
-        INSERT INTO automation_executions
-            (application_id, rule_key, task_id, task_title)
-        VALUES (?, ?, NULL, ?)
-        ON CONFLICT (application_id, rule_key)
-        DO NOTHING
-        """,
-        application.getId(),
-        rule.name(),
-        title
-);
+                """
+                INSERT INTO automation_executions
+                    (application_id, rule_key, task_id, task_title)
+                VALUES (?, ?, NULL, ?)
+                ON CONFLICT (application_id, rule_key)
+                DO NOTHING
+                """,
+                application.getId(),
+                rule.name(),
+                title
+        );
 
         if (reserved == 0) {
             return;
         }
 
+        // Create the task associated with this application.
         Task task = new Task(
                 title,
                 description,
@@ -114,8 +116,12 @@ public class AutomationService {
                 application
         );
 
+        // Automated tasks inherit their application's owner.
+        task.setUser(application.getUser());
+
         Task savedTask = taskRepository.save(task);
 
+        // Link the automation history record to the new task.
         jdbcTemplate.update(
                 """
                 UPDATE automation_executions
