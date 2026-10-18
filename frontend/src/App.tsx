@@ -10,6 +10,8 @@ import ApplicationTracker from './components/ApplicationTracker';
 import JobMatches from './components/JobMatches';
 import Tasks from './components/Tasks';
 import ReminderCenter from './components/ReminderCenter';
+import ActivityTimeline from './components/ActivityTimeline';
+
 function App() {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [applications, setApplications] = useState<Application[]>([]);
@@ -24,6 +26,7 @@ function App() {
   const [importMessage, setImportMessage] = useState<string | null>(null);
 
   const [matchesRefreshKey, setMatchesRefreshKey] = useState(0);
+  const [activityRefreshKey, setActivityRefreshKey] = useState(0);
 
   // Search jobs by title or company
   const filteredJobs = jobs.filter((job) => {
@@ -76,6 +79,9 @@ function App() {
       ]);
 
       setSaveMessage('Job saved successfully!');
+
+      // Refresh automation activity immediately
+      setActivityRefreshKey((previous) => previous + 1);
     } catch (error) {
       setSaveMessage(
         error instanceof Error
@@ -122,7 +128,7 @@ function App() {
       setJobs(updatedJobs);
       setError(null);
 
-      // Refresh the Best Matches section too
+      // Refresh the Best Matches section
       setMatchesRefreshKey((previous) => previous + 1);
 
       setImportMessage(
@@ -171,6 +177,9 @@ function App() {
           : application
       )
     );
+
+    // Refresh automation activity after status changes
+    setActivityRefreshKey((previous) => previous + 1);
   }
 
   // Load jobs on startup
@@ -329,10 +338,19 @@ function App() {
         applications={applications}
         onUpdate={handleUpdateApplication}
       />
-       <ReminderCenter />
-      
+
+      {/* Day 10: Notifications & Activity */}
+      <div className="dashboard-activity-grid">
+        <ReminderCenter />
+
+        <ActivityTimeline
+          refreshKey={activityRefreshKey}
+        />
+      </div>
+
+      {/* Task management */}
       <Tasks applications={applications} />
-     </main>
+    </main>
   );
 }
 

@@ -399,3 +399,129 @@ label {
 .task-completed .task-checkbox-label strong {
   text-decoration: line-through;
 }
+
+Notifications & Activity 
+
+.reminders-section,
+.activity-timeline {
+  padding: 1.5rem;
+  border: 1px solid #dce3ed;
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.reminders-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.reminders-heading h2,
+.activity-timeline h2 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 1.5rem;
+}
+
+.reminder-count {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.reminder-list,
+.activity-list {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 1.25rem;
+}
+
+.reminder-card,
+.activity-item {
+  padding: 1rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.reminder-card-header {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.reminder-card h3 {
+  margin: 0.75rem 0 0.4rem;
+  font-size: 1rem;
+}
+
+.reminder-card p,
+.activity-item p {
+  color: #475569;
+  line-height: 1.5;
+}
+
+.reminder-card button {
+  padding: 0.5rem 0.85rem;
+  font-size: 0.85rem;
+}
+
+.reminder-overdue {
+  border-left: 4px solid #dc2626;
+}
+
+.reminder-due_today {
+  border-left: 4px solid #d97706;
+}
+
+.reminder-upcoming {
+  border-left: 4px solid #2563eb;
+}
+
+.activity-item {
+  border-left: 4px solid #2563eb;
+}
+
+.activity-item strong {
+  color: #0f172a;
+}
+
+.activity-item small {
+  color: #64748b;
+}
+
+.activity-timeline > p,
+.reminders-section > p {
+  color: #64748b;
+}
+
+ /*Dashboard activity layout */
+
+.dashboard-activity-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  align-items: start;
+  margin-top: 2rem;
+}
+
+.dashboard-activity-grid .reminders-section,
+.dashboard-activity-grid .activity-timeline {
+  margin-top: 0;
+  min-width: 0;
+}
+
+@media (max-width: 800px) {
+  .dashboard-activity-grid {
+    grid-template-columns: 1fr;
+  }
+}

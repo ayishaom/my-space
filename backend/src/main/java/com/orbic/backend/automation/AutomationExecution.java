@@ -22,9 +22,12 @@ public class AutomationExecution {
     @Column(name = "rule_key", nullable = false, length = 100)
     private AutomationRule ruleKey;
 
-    @OneToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "task_id", nullable = false)
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "task_id")
     private Task task;
+
+    @Column(name = "task_title", nullable = false)
+    private String taskTitle;
 
     @org.hibernate.annotations.CreationTimestamp
     @Column(name = "executed_at", nullable = false, updatable = false)
@@ -41,6 +44,7 @@ public class AutomationExecution {
         this.application = application;
         this.ruleKey = ruleKey;
         this.task = task;
+        this.taskTitle = task.getTitle();
     }
 
     public Long getId() {
@@ -57,6 +61,10 @@ public class AutomationExecution {
 
     public Task getTask() {
         return task;
+    }
+
+    public String getTaskTitle() {
+        return taskTitle;
     }
 
     public Instant getExecutedAt() {

@@ -108,14 +108,21 @@ function ReminderCenter() {
   return (
     <section className="reminders-section">
       <div className="reminders-heading">
-        <h2>Reminders</h2>
-        <span className="reminder-count">
-          {reminders.length} active
-        </span>
-      </div>
+  <h2>
+    <span aria-hidden="true">🔔 </span>
+    Notifications
+  </h2>
+
+  <span
+    className="reminder-count"
+    aria-label={`${reminders.length} active notifications`}
+  >
+    {reminders.length} active
+  </span>
+</div>
 
       <p>
-        Automatically generated alerts for your task deadlines.
+        Tasks that need your attention, including upcoming and overdue deadlines.
       </p>
 
       {error && <p role="alert">{error}</p>}

@@ -90,16 +90,17 @@ public class AutomationService {
         // Reserve the unique rule before creating its task.
         // If this application/rule already exists, nothing happens.
         int reserved = jdbcTemplate.update(
-                """
-                INSERT INTO automation_executions
-                    (application_id, rule_key, task_id)
-                VALUES (?, ?, NULL)
-                ON CONFLICT (application_id, rule_key)
-                DO NOTHING
-                """,
-                application.getId(),
-                rule.name()
-        );
+        """
+        INSERT INTO automation_executions
+            (application_id, rule_key, task_id, task_title)
+        VALUES (?, ?, NULL, ?)
+        ON CONFLICT (application_id, rule_key)
+        DO NOTHING
+        """,
+        application.getId(),
+        rule.name(),
+        title
+);
 
         if (reserved == 0) {
             return;
