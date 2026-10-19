@@ -1,16 +1,20 @@
+
 package com.orbic.backend.automation;
 
 import com.orbic.backend.application.Application;
 import com.orbic.backend.application.ApplicationStatus;
+import com.orbic.backend.auth.User;
 import com.orbic.backend.job.Job;
 import com.orbic.backend.task.Task;
+import com.orbic.backend.task.TaskPriority;
 import com.orbic.backend.task.TaskRepository;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-import java.util.concurrent.atomic.AtomicLong;
+import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -26,35 +30,26 @@ class AutomationServiceTest {
     void setUp() {
         taskRepository = mock(TaskRepository.class);
         jdbcTemplate = mock(JdbcTemplate.class);
-        automationService = new AutomationService(taskRepository, jdbcTemplate);
+
+        automationService = new AutomationService(
+                taskRepository,
+                jdbcTemplate
+        );
     }
 
     @Test
     void appliedStatusCreatesFollowUpTask() {
         Application application = mockApplication(ApplicationStatus.APPLIED);
 
-        when(jdbcTemplate.update(anyString(), any(Object[].class)))
-                .thenReturn(1);
-
-        AtomicLong nextId = new AtomicLong(100L);
-
-        when(taskRepository.save(any(Task.class))).thenAnswer(invocation -> {
-            Task task = invocation.getArgument(0);
-            // The service needs a generated task ID; this test focuses
-            // on the task's contents rather than JPA ID generation.
-            return task;
-        });
+        allowRuleReservation();
 
         automationService.onApplicationCreated(application);
 
-        ArgumentCaptor<Task> captor = ArgumentCaptor.forClass(Task.class);
-        verify(taskRepository).save(captor.capture());
-
-        Task task = captor.getValue();
+        Task task = captureSavedTask();
 
         assertTrue(task.getTitle().startsWith("Follow up:"));
-        assertEquals(com.orbic.backend.task.TaskPriority.MEDIUM, task.getPriority());
-        assertEquals(java.time.LocalDate.now().plusDays(7), task.getDueDate());
+        assertEquals(TaskPriority.MEDIUM, task.getPriority());
+        assertEquals(LocalDate.now().plusDays(7), task.getDueDate());
     }
 
     @Test
@@ -85,22 +80,94 @@ class AutomationServiceTest {
     void interviewStatusCreatesHighPriorityTask() {
         Application application = mockApplication(ApplicationStatus.INTERVIEW);
 
+        allowRuleReservation();
+
+        automationService.onApplicationCreated(application);
+
+        Task task = captureSavedTask();
+
+        assertTrue(
+                task.getTitle().startsWith("Prepare for interview:")
+        );
+        assertEquals(TaskPriority.HIGH, task.getPriority());
+        assertEquals(LocalDate.now().plusDays(2), task.getDueDate());
+    }
+
+    @Test
+    void savedStatusCreatesReviewTask() {
+        Application application = mockApplication(ApplicationStatus.SAVED);
+
+        allowRuleReservation();
+
+        automationService.onApplicationCreated(application);
+
+        Task task = captureSavedTask();
+
+        assertTrue(task.getTitle().startsWith("Review job:"));
+        assertEquals(TaskPriority.MEDIUM, task.getPriority());
+        assertEquals(LocalDate.now().plusDays(1), task.getDueDate());
+    }
+
+    @Test
+    void generatedTaskInheritsApplicationOwner() {
+        Application application = mockApplication(ApplicationStatus.APPLIED);
+        User owner = mock(User.class);
+
+        when(application.getUser()).thenReturn(owner);
+
+        allowRuleReservation();
+
+        automationService.onApplicationCreated(application);
+
+        Task task = captureSavedTask();
+
+        assertSame(owner, task.getUser());
+    }
+
+    @Test
+    void nullStatusDoesNotCreateTask() {
+        Application application = mockApplication(null);
+
+        automationService.onApplicationCreated(application);
+
+        verifyNoInteractions(taskRepository, jdbcTemplate);
+    }
+
+    @Test
+    void taskSaveFailureIsPropagated() {
+        Application application = mockApplication(ApplicationStatus.APPLIED);
+
+        when(jdbcTemplate.update(anyString(), any(Object[].class)))
+                .thenReturn(1);
+
+        when(taskRepository.save(any(Task.class)))
+                .thenThrow(new IllegalStateException("Task save failed"));
+
+        IllegalStateException exception = assertThrows(
+                IllegalStateException.class,
+                () -> automationService.onApplicationCreated(application)
+        );
+
+        assertEquals("Task save failed", exception.getMessage());
+
+        verify(taskRepository).save(any(Task.class));
+    }
+
+    private void allowRuleReservation() {
         when(jdbcTemplate.update(anyString(), any(Object[].class)))
                 .thenReturn(1);
 
         when(taskRepository.save(any(Task.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
+    }
 
-        automationService.onApplicationCreated(application);
+    private Task captureSavedTask() {
+        ArgumentCaptor<Task> captor =
+                ArgumentCaptor.forClass(Task.class);
 
-        ArgumentCaptor<Task> captor = ArgumentCaptor.forClass(Task.class);
         verify(taskRepository).save(captor.capture());
 
-        Task task = captor.getValue();
-
-        assertTrue(task.getTitle().startsWith("Prepare for interview:"));
-        assertEquals(com.orbic.backend.task.TaskPriority.HIGH, task.getPriority());
-        assertEquals(java.time.LocalDate.now().plusDays(2), task.getDueDate());
+        return captor.getValue();
     }
 
     private Application mockApplication(ApplicationStatus status) {
