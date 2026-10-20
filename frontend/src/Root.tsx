@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 
 import App from './App';
 import AuthScreen from './components/AuthScreen';
@@ -84,29 +84,10 @@ export default function Root() {
   }
 
   return (
-    <>
-      <header
-        style={{
-          display: 'flex',
-          justifyContent: 'flex-end',
-          alignItems: 'center',
-          gap: 16,
-          padding: '12px 24px',
-          background: '#f5f3ed',
-        }}
-      >
-        <span>{user.email}</span>
-
-        <button
-          type="button"
-          onClick={() => void handleLogout()}
-          disabled={loggingOut}
-        >
-          {loggingOut ? 'Signing out...' : 'Sign out'}
-        </button>
-      </header>
-
-      <App />
-    </>
+    <App
+      userEmail={user.email}
+      onLogout={() => void handleLogout()}
+      loggingOut={loggingOut}
+    />
   );
 }

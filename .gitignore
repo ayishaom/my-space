@@ -4,3 +4,7 @@ replay_pid*.log
 
 # Local database backups
 *.dump
+
+.env
+# Local editor backups
+*.backup

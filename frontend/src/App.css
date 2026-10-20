@@ -525,3 +525,558 @@ Notifications & Activity
     grid-template-columns: 1fr;
   }
 }
+/* ========================================
+   ORBIC — MINIMAL CHIC DESIGN SYSTEM
+   ======================================== */
+
+#root {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: clamp(1rem, 3vw, 3rem);
+}
+
+main {
+  width: 100%;
+}
+
+main > h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  color: var(--color-rose);
+  font-size: clamp(2.8rem, 5vw, 4rem);
+  letter-spacing: -0.045em;
+  margin: 0 0 0.25rem;
+}
+
+main > h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.7rem, 3vw, 2.5rem);
+  color: var(--color-cocoa);
+  margin: 0.25rem 0;
+}
+
+main > p {
+  color: var(--color-muted);
+}
+
+main > section,
+.tasks-section,
+.reminders-section,
+.activity-timeline,
+.matches-section {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-soft);
+  padding: clamp(1.2rem, 2.5vw, 2rem);
+}
+
+main > section h3,
+.tasks-section h2,
+.matches-section h2,
+.reminders-section h2,
+.activity-timeline h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  color: var(--color-cocoa);
+}
+
+button {
+  background: var(--color-rose);
+  color: #ffffff;
+  border: 1px solid var(--color-rose);
+  border-radius: var(--radius-button);
+  padding: 0.75rem 1.2rem;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(199, 127, 147, 0.12);
+}
+
+button:hover:not(:disabled) {
+  background: #a85f75;
+  border-color: #a85f75;
+  transform: translateY(-1px);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+input:not([type="checkbox"]),
+select,
+textarea {
+  background: #fffdfb;
+  color: var(--color-cocoa);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-button);
+  padding: 0.8rem 1rem;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #9a848b;
+}
+
+.job-card,
+.task-card,
+.reminder-card,
+.activity-item,
+.matches-section article,
+main > section article {
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-ivory);
+  box-shadow: 0 3px 12px rgba(117, 72, 87, 0.04);
+}
+
+.job-card h4,
+.task-card strong,
+.activity-item strong {
+  color: var(--color-cocoa);
+}
+
+.job-description,
+.job-location,
+.job-meta,
+.job-muted,
+.reminder-card p,
+.activity-item p {
+  color: var(--color-muted);
+}
+
+.job-tag,
+.reminder-count {
+  background: var(--color-blush);
+  color: #713e50;
+}
+
+.skill-tag {
+  background: var(--color-butter);
+  color: #69521e;
+}
+
+.job-link {
+  color: #a45370;
+}
+
+.job-link:hover {
+  color: #803e57;
+}
+
+.match-score strong {
+  color: #6c8b63;
+}
+
+.task-priority.priority-low {
+  background: #e2f0dc;
+  color: #42683b;
+}
+
+.task-priority.priority-medium {
+  background: var(--color-butter);
+  color: #765b1c;
+}
+
+.task-priority.priority-high {
+  background: #f8d7df;
+  color: #923e55;
+}
+
+.task-overdue,
+.reminder-overdue {
+  border-left: 4px solid #c96d79;
+}
+
+.reminder-due_today {
+  border-left: 4px solid #d5a943;
+}
+
+.reminder-upcoming,
+.activity-item {
+  border-left: 4px solid var(--color-rose);
+}
+
+.dashboard-activity-grid {
+  gap: 1.5rem;
+}
+
+@media (max-width: 800px) {
+  .dashboard-activity-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  #root {
+    padding: 1rem;
+  }
+
+  main > section,
+  .tasks-section,
+  .reminders-section,
+  .activity-timeline,
+  .matches-section {
+    padding: 1.1rem;
+  }
+}
+
+/* ========================================
+   ORBIC — APPLICATION LAYOUT
+   ======================================== */
+
+#root {
+  max-width: none;
+  padding: 0;
+}
+
+.orbic-app-shell {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  min-height: calc(100vh - 72px);
+}
+
+.orbic-main-content {
+  min-width: 0;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: clamp(1.25rem, 3vw, 3rem);
+}
+
+.orbic-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.orbic-page-header h1 {
+  margin: 0.3rem 0;
+  color: var(--color-cocoa);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2rem, 4vw, 3.1rem);
+  letter-spacing: -0.04em;
+}
+
+.orbic-page-header p {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.orbic-eyebrow {
+  color: #aa7182;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.orbic-header-decoration {
+  color: var(--color-rose);
+  font-size: 3rem;
+}
+
+.orbic-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.orbic-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 1.6rem;
+  border-radius: 20px;
+  color: var(--color-cocoa);
+}
+
+.orbic-stat-card span {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.orbic-stat-card strong {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 2.7rem;
+  line-height: 1.1;
+}
+
+.orbic-stat-card small {
+  color: #79636b;
+}
+
+.orbic-stat-pink {
+  background: #f5c7d3;
+}
+
+.orbic-stat-yellow {
+  background: #fff0ad;
+}
+
+.orbic-stat-peach {
+  background: #fadcd0;
+}
+
+.orbic-overview-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.orbic-welcome-card,
+.orbic-growth-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 2rem;
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  box-shadow: var(--shadow-soft);
+}
+
+.orbic-welcome-card {
+  background: #ffffff;
+}
+
+.orbic-growth-preview {
+  align-items: center;
+  background: #fff5d9;
+  text-align: center;
+}
+
+.orbic-welcome-card h2,
+.orbic-growth-preview h2,
+.orbic-panel-heading h2 {
+  color: var(--color-cocoa);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.6rem;
+}
+
+.orbic-welcome-card p,
+.orbic-growth-preview p,
+.orbic-panel-heading p {
+  color: var(--color-muted);
+}
+
+.orbic-welcome-card button {
+  margin-top: auto;
+}
+
+.orbic-growth-symbol {
+  margin: 0.75rem 0;
+  color: #b77b8e;
+  font-size: 4rem;
+}
+
+.orbic-content-panel {
+  margin-top: 0;
+}
+
+.orbic-panel-heading h2 {
+  margin: 0;
+}
+
+.orbic-panel-heading p {
+  margin-top: 0.5rem;
+}
+
+.orbic-opportunities-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, 280px), 1fr)
+  );
+  gap: 1rem;
+}
+
+.orbic-opportunity-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 1.4rem;
+}
+
+.orbic-opportunity-card h3 {
+  margin: 0;
+  color: var(--color-cocoa);
+}
+
+.orbic-opportunity-card p {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.orbic-opportunity-company {
+  font-weight: 600;
+}
+
+.orbic-opportunity-card .job-actions {
+  margin-top: auto;
+  padding-top: 1rem;
+}
+
+.orbic-main-content > .activity-timeline {
+  margin-top: 1.5rem;
+}
+
+@media (max-width: 900px) {
+  .orbic-app-shell {
+    grid-template-columns: 210px minmax(0, 1fr);
+  }
+
+  .orbic-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .orbic-overview-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 650px) {
+  .orbic-app-shell {
+    display: block;
+  }
+
+  .orbic-sidebar {
+    min-height: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .orbic-sidebar-nav {
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+  }
+
+  .orbic-sidebar-label {
+    display: none;
+  }
+
+  .orbic-nav-item {
+    flex: 0 0 auto;
+    width: auto;
+    white-space: nowrap;
+  }
+
+  .orbic-stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .orbic-page-header {
+    align-items: flex-start;
+  }
+
+  .orbic-header-decoration {
+    display: none;
+  }
+}
+
+/* ========================================
+   ORBIC — ACCOUNT HEADER
+   ======================================== */
+
+.orbic-page-header {
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+
+.orbic-page-heading {
+  min-width: 0;
+}
+
+.orbic-account {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: var(--shadow-soft);
+}
+
+.orbic-account-avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--color-blush);
+  color: #99566c;
+  font-size: 1.5rem;
+}
+
+.orbic-account-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.orbic-account-label {
+  color: #a07886;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.orbic-account-email {
+  display: block;
+  max-width: 180px;
+  overflow: hidden;
+  color: var(--color-cocoa);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.orbic-logout-button {
+  flex-shrink: 0;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: #fff5f6;
+  color: #9f526d;
+  box-shadow: none;
+  font-size: 0.82rem;
+}
+
+.orbic-logout-button:hover:not(:disabled) {
+  border-color: var(--color-blush);
+  background: var(--color-blush);
+  color: #713e50;
+  transform: none;
+}
+
+@media (max-width: 1100px) {
+  .orbic-page-header {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .orbic-account {
+    align-self: flex-end;
+  }
+}
+
+@media (max-width: 650px) {
+  .orbic-account {
+    align-self: stretch;
+    flex-wrap: wrap;
+  }
+
+  .orbic-account-details {
+    flex: 1;
+  }
+
+  .orbic-account-email {
+    max-width: 100%;
+  }
+}
