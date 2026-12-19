@@ -74,7 +74,7 @@ export default function ActivityTimeline({
   return (
     <section className="activity-timeline">
       <h2>Recent activity</h2>
-      <p>See what Orbic has done automatically.</p>
+      <p>See what My Space has done automatically.</p>
 
       {loading && <p>Loading activity...</p>}
       {error && <p role="alert">{error}</p>}

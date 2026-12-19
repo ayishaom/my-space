@@ -1080,3 +1080,21 @@ main > section article {
     max-width: 100%;
   }
 }
+
+/* Application loading error */
+.orbic-applications-error {
+  margin: 0 0 1.25rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid #e9b7c3;
+  border-radius: 14px;
+  background: #fff0f3;
+  color: #8d4259;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.orbic-import-message {
+  white-space: pre-line;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}

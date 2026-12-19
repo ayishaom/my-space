@@ -6,6 +6,7 @@ type ApplicationStatus = Application['status'];
 
 type Props = {
   applications: Application[];
+  loadingError?: string | null;
   onUpdate: (
     id: number,
     status: ApplicationStatus,
@@ -104,6 +105,7 @@ function ApplicationCard({
 }
 
 export default function ApplicationTracker({
+  loadingError,
   applications,
   onUpdate,
 }: Props) {
@@ -111,7 +113,9 @@ export default function ApplicationTracker({
     <section>
       <h3>Application Tracker</h3>
 
-      {applications.length === 0 ? (
+      {loadingError ? (
+        <p>Your applications are temporarily unavailable.</p>
+      ) : applications.length === 0 ? (
         <p>No applications tracked yet.</p>
       ) : (
         applications.map((application) => (

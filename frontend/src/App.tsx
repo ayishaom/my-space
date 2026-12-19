@@ -48,6 +48,7 @@ function App({
 
   const [jobs, setJobs] = useState<Job[]>([]);
   const [applications, setApplications] = useState<Application[]>([]);
+  const [applicationsError, setApplicationsError] = useState<string | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -123,50 +124,93 @@ function App({
     setImporting(true);
     setImportMessage(null);
 
+    const providers = [
+      {
+        name: 'Arbetsförmedlingen',
+        endpoint: '/api/jobs/import-sweden',
+        cooldown: '30 minutes',
+      },
+      {
+        name: 'Remotive',
+        endpoint: '/api/jobs/import',
+        cooldown: '6 hours',
+      },
+    ];
+
+    const messages: string[] = [];
+
     try {
-      const response = await authFetch('/api/jobs/import', {
-        method: 'POST',
-      });
+      for (const provider of providers) {
+        try {
+          const response = await authFetch(provider.endpoint, {
+            method: 'POST',
+          });
 
-      if (response.status === 429) {
-        setImportMessage(
-          'Import limit reached. Please try again later.'
+          if (response.status === 429) {
+            messages.push(
+              `${provider.name}: Import limit reached. Try again later (cooldown: ${provider.cooldown}).`
+            );
+            continue;
+          }
+
+          if (!response.ok) {
+            messages.push(
+              `${provider.name}: Import failed (HTTP ${response.status}).`
+            );
+            continue;
+          }
+
+          const result: { imported: number } = await response.json();
+
+          if (
+            !Number.isInteger(result.imported) ||
+            result.imported < 0
+          ) {
+            throw new Error('Invalid import response');
+          }
+
+          if (result.imported === 0) {
+            messages.push(
+              `${provider.name}: No new eligible jobs imported.`
+            );
+          } else {
+            messages.push(
+              `${provider.name}: ${result.imported} new job${result.imported === 1 ? '' : 's'} imported.`
+            );
+          }
+        } catch (error) {
+          console.error(
+            `Import failed for ${provider.name}:`,
+            error
+          );
+
+          messages.push(
+            `${provider.name}: Could not complete import.`
+          );
+        }
+      }
+
+      try {
+        const jobsResponse = await fetch('/api/jobs');
+
+        if (!jobsResponse.ok) {
+          throw new Error('Failed to refresh jobs');
+        }
+
+        const updatedJobs: Job[] = await jobsResponse.json();
+
+        setJobs(updatedJobs);
+        setError(null);
+        setMatchesRefreshKey((previous) => previous + 1);
+      } catch (error) {
+        console.error('Failed to refresh jobs:', error);
+
+        messages.push(
+          'Could not refresh the job list. Please refresh the page.'
         );
-        return;
       }
-
-      if (!response.ok) {
-        throw new Error('Failed to import jobs');
-      }
-
-      const result: { imported: number } = await response.json();
-
-      const jobsResponse = await fetch('/api/jobs');
-
-      if (!jobsResponse.ok) {
-        throw new Error(
-          'Jobs imported, but the dashboard could not refresh.'
-        );
-      }
-
-      const updatedJobs: Job[] = await jobsResponse.json();
-
-      setJobs(updatedJobs);
-      setError(null);
-      setMatchesRefreshKey((previous) => previous + 1);
-
-      setImportMessage(
-        `${result.imported} new job${
-          result.imported === 1 ? '' : 's'
-        } imported successfully!`
-      );
-    } catch (error) {
-      setImportMessage(
-        error instanceof Error
-          ? error.message
-          : 'Something went wrong during import.'
-      );
     } finally {
+      setImportMessage(messages.join('\n'));
       setImporting(false);
     }
   }
@@ -239,9 +283,13 @@ function App({
       })
       .then((data: Application[]) => {
         setApplications(data);
+        setApplicationsError(null);
       })
-      .catch((error) => {
+      .catch((error: unknown) => {
         console.error('Failed to fetch applications:', error);
+        setApplicationsError(
+          'Could not load your applications. Please refresh and try again.'
+        );
       });
   }, []);
 
@@ -271,7 +319,7 @@ function App({
           </button>
 
           {importMessage && (
-            <p role="status">{importMessage}</p>
+            <p role="status" className="orbic-import-message">{importMessage}</p>
           )}
         </div>
 
@@ -340,19 +388,19 @@ function App({
             <div className="orbic-stats-grid">
               <div className="orbic-stat-card orbic-stat-pink">
                 <span>Tracked Opportunities</span>
-                <strong>{applications.length}</strong>
+                <strong>{applicationsError ? "—" : applications.length}</strong>
                 <small>Your growing career journey</small>
               </div>
 
               <div className="orbic-stat-card orbic-stat-yellow">
                 <span>Saved Jobs</span>
-                <strong>{savedCount}</strong>
+                <strong>{applicationsError ? "—" : savedCount}</strong>
                 <small>Opportunities to explore</small>
               </div>
 
               <div className="orbic-stat-card orbic-stat-peach">
                 <span>Applications in Progress</span>
-                <strong>{appliedCount}</strong>
+                <strong>{applicationsError ? "—" : appliedCount}</strong>
                 <small>Steps you've already taken</small>
               </div>
             </div>
@@ -404,6 +452,7 @@ function App({
       case 'applications':
         return (
           <ApplicationTracker
+            loadingError={applicationsError}
             applications={applications}
             onUpdate={handleUpdateApplication}
           />
@@ -427,7 +476,7 @@ function App({
       <main className="orbic-main-content">
         <header className="orbic-page-header">
           <div className="orbic-page-heading">
-            <span className="orbic-eyebrow">WELCOME TO ORBIC</span>
+            <span className="orbic-eyebrow">WELCOME TO MY SPACE</span>
             <h1>{pageTitles[activePage]}</h1>
             <p>{pageDescriptions[activePage]}</p>
           </div>
@@ -454,6 +503,12 @@ function App({
             </button>
           </div>
         </header>
+
+        {applicationsError && (
+          <p role="alert" className="orbic-applications-error">
+            {applicationsError}
+          </p>
+        )}
 
         {renderPage()}
       </main>

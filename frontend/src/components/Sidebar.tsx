@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import './Sidebar.css';
 
 export type OrbicPage =
@@ -45,7 +45,7 @@ export default function Sidebar({
           <span className="orbic-brand-flower" aria-hidden="true">
             ✿
           </span>
-          <h1>orbic.</h1>
+          <h1>my space.</h1>
           <p>Where your plans come together, beautifully.</p>
         </div>
 

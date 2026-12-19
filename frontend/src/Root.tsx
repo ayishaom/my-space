@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import App from './App';
 import AuthScreen from './components/AuthScreen';
@@ -55,7 +55,7 @@ export default function Root() {
   }
 
   if (checkingSession) {
-    return <p style={{ padding: 32 }}>Loading Orbic...</p>;
+    return <p style={{ padding: 32 }}>Loading My Space...</p>;
   }
 
   if (sessionError) {

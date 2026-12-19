@@ -57,12 +57,12 @@ export default function AuthScreen({
   return (
     <main className="auth-page">
       <div className="auth-layout">
-        <section className="auth-story" aria-label="Welcome to Orbic">
+        <section className="auth-story" aria-label="Welcome to My Space">
           <div className="auth-story-brand">
             <span className="auth-story-flower" aria-hidden="true">
               ✿
             </span>
-            <span>orbic.</span>
+            <span>my space.</span>
           </div>
 
           <div className="auth-story-content">
@@ -96,7 +96,7 @@ export default function AuthScreen({
         <section className="auth-form-panel">
           <div className="auth-card">
             <div className="auth-mobile-brand">
-              <span aria-hidden="true">✿</span> orbic.
+              <span aria-hidden="true">✿</span> my space.
             </div>
 
 
