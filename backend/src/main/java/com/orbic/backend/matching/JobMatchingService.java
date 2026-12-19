@@ -1,4 +1,3 @@
-
 package com.orbic.backend.matching;
 
 import com.orbic.backend.job.Job;
@@ -135,15 +134,21 @@ public class JobMatchingService {
     }
 
     private String normalize(String value) {
-        return value == null
-            ? ""
-            : value.toLowerCase(Locale.ROOT);
+        if (value == null) {
+            return "";
+        }
+
+        return value
+            .toLowerCase(Locale.ROOT)
+            .replaceAll("[^\\p{L}\\p{N}]+", " ")
+            .trim()
+            .replaceAll(" +", " ");
     }
 
     private boolean containsPhrase(String text, String phrase) {
         String expression =
             "(?<![\\p{L}\\p{N}])" +
-            Pattern.quote(phrase.toLowerCase(Locale.ROOT)) +
+            Pattern.quote(normalize(phrase)) +
             "(?![\\p{L}\\p{N}])";
 
         return Pattern.compile(expression)

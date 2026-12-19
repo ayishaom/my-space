@@ -149,7 +149,7 @@ public class Job {
       this.active = active;
     }
 
-    public String getExernalId(){
+    public String getExternalId(){
       return externalId;
     }
 
@@ -176,4 +176,44 @@ public class Job {
     ) {
         this.experienceLevel = experienceLevel;
     }
+
+    // Refresh imported information while preserving
+    // the original database ID and discovery date.
+    public void updateFrom(Job incoming) {
+        if (incoming == null) {
+            throw new IllegalArgumentException(
+                "Incoming job must not be null."
+            );
+        }
+
+        if (!java.util.Objects.equals(this.source, incoming.source)) {
+            throw new IllegalArgumentException(
+                "Cannot update a job from a different source."
+            );
+        }
+
+        if (this.externalId != null
+            && incoming.externalId != null
+            && !this.externalId.equals(incoming.externalId)) {
+            throw new IllegalArgumentException(
+                "Cannot update a job with a different external ID."
+            );
+        }
+
+        this.title = incoming.title;
+        this.company = incoming.company;
+        this.location = incoming.location;
+        this.type = incoming.type;
+        this.url = incoming.url;
+        this.description = incoming.description;
+        this.applicationDeadline = incoming.applicationDeadline;
+        this.workArrangement = incoming.workArrangement;
+        this.experienceLevel = incoming.experienceLevel;
+        this.active = incoming.active;
+
+        if (incoming.externalId != null) {
+            this.externalId = incoming.externalId;
+        }
+    }
+
 }

@@ -97,4 +97,33 @@ class JobMatchingServiceTests {
 
         assertEquals(61, result.score());
     }
+
+    @Test
+    void punctuationAndWhitespaceDoNotReduceTitleScore() {
+        Job standard = new Job(
+            "Software Engineer Intern",
+            "Example Company",
+            "Stockholm, Sweden",
+            JobType.INTERNSHIP,
+            "https://example.com/job/standard",
+            "Java Python React PostgreSQL",
+            "Test"
+        );
+
+        Job formatted = new Job(
+            "SOFTWARE-ENGINEER   INTERN",
+            "Example Company",
+            "Stockholm, Sweden",
+            JobType.INTERNSHIP,
+            "https://example.com/job/formatted",
+            "Java Python React PostgreSQL",
+            "Test"
+        );
+
+        JobMatch standardMatch = service.scoreJob(standard);
+        JobMatch formattedMatch = service.scoreJob(formatted);
+
+        assertEquals(standardMatch.score(), formattedMatch.score());
+        assertTrue(formattedMatch.reasons().contains("Relevant job title"));
+    }
 }

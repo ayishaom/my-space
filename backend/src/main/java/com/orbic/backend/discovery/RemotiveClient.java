@@ -12,7 +12,7 @@ public class RemotiveClient {
 
     public JsonNode fetchJobs() {
         return restClient.get()
-            .uri("https://remotive.com/api/remote-jobs?category=software-dev&limit=20")
+            .uri("https://remotive.com/api/remote-jobs?category=software-dev&limit=100")
             .retrieve()
             .body(JsonNode.class);
     }

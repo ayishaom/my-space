@@ -13,6 +13,13 @@ public class JobEligibilityService {
 
     private static final List<String> RELEVANT_TITLES = List.of(
         "developer", "utvecklare", "utvikler",
+        "systemutvecklare", "mjukvaruutvecklare",
+        "javautvecklare", "frontendutvecklare",
+        "backendutvecklare", "fullstackutvecklare",
+        "webbutvecklare", "apputvecklare",
+        "systemutvikler", "programvareutvikler",
+        "javautvikler", "frontendutvikler",
+        "backendutvikler", "fullstackutvikler",
         "software engineer", "software engineering",
         "programmer", "programmerare", "programmerer",
         "cybersecurity", "cyber security",
@@ -45,32 +52,47 @@ public class JobEligibilityService {
 
     private static final Pattern HIGH_EXPERIENCE =
         Pattern.compile(
-            "\\b(?:[5-9]|1[0-9])\\s*\\+?\\s*" +
-            "(?:years?|yrs?|år)\\b",
-            Pattern.CASE_INSENSITIVE
+            "\\b(?:[5-9]|[1-9][0-9]+)\\s*\\+?\\s*" +
+            "(?:(?:years?|yrs?)\\s+" +
+            "(?:of\\s+)?(?:(?:professional|relevant|" +
+            "commercial|work|working|practical)\\s+)*" +
+            "experience|(?:\u00e5rs?)\\s+" +
+            "(?:(?:relevant|professionell|praktisk)\\s+)*" +
+            "erfarenhet|(?:\u00e5rs?)\\s+erfaring)\\b",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE
         );
-    
-    
+
     private static final Pattern SENIOR_ROLE_DESCRIPTION =
         Pattern.compile(
-            "\\b(?:senior|sr\\.?|lead|principal|staff)\\s+" +
+            "\\b(?:looking\\s+for|hiring|seeking|" +
+            "recruiting|searching\\s+for)\\s+" +
+            "(?:(?:a|an|our|next|experienced)\\s+){0,4}" +
+            "(?:senior|sr\\.?|lead|principal|staff)\\s+" +
             "(?:(?:mobile|frontend|front-end|backend|back-end|" +
             "fullstack|full-stack|software|web|app|application|" +
             "java|python|embedded)\\s+){0,3}" +
-            "(?:developer|engineer|architect)\\b",
+            "(?:developer|engineer|architect)s?\\b",
             Pattern.CASE_INSENSITIVE
-    );
-
+        );
 
     public boolean isEligible(Job job) {
+        if (job == null || !job.isActive()) {
+            return false;
+        }
+
+        // Reject expired vacancies using Sweden's calendar date.
+        java.time.LocalDate today = java.time.LocalDate.now(
+            java.time.ZoneId.of("Europe/Stockholm")
+        );
+
+        if (job.getApplicationDeadline() != null
+            && job.getApplicationDeadline().isBefore(today)) {
+            return false;
+        }
+
         String title = normalize(job.getTitle());
         String description = normalize(job.getDescription());
         String location = normalize(job.getLocation());
-
-
-        if (job == null || !job.isActive()){
-            return false;
-        }
 
         if (title.isBlank()) {
             return false;
@@ -81,7 +103,7 @@ public class JobEligibilityService {
             return false;
         }
         
-        // Reject any role description for seniors
+        // Reject descriptions explicitly advertising senior roles.
         if (SENIOR_ROLE_DESCRIPTION.matcher(description).find()){
             return false;
         }

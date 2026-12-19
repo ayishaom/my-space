@@ -8,6 +8,9 @@ import com.orbic.backend.job.JobType;
 import com.orbic.backend.job.WorkArrangement;
 import com.orbic.backend.matching.JobEligibilityService;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -21,6 +24,9 @@ import java.util.Locale;
 
 @Service
 public class JobImportService {
+
+    private static final Logger log =
+        LoggerFactory.getLogger(JobImportService.class);
 
     private final RemotiveClient client;
     private final JobRepository repository;
@@ -67,6 +73,10 @@ public class JobImportService {
         lastImport = Instant.now();
 
         int imported = 0;
+        int received = 0;
+        int invalid = 0;
+        int duplicates = 0;
+        int rejected = 0;
 
         Iterator<JsonNode> jobs =
             response.path("jobs").values().iterator();
@@ -74,6 +84,7 @@ public class JobImportService {
         while (jobs.hasNext()) {
 
             JsonNode item = jobs.next();
+            received++;
 
             String title = getText(item, "title");
             String company = getText(item, "company_name");
@@ -90,6 +101,7 @@ public class JobImportService {
                 url.isBlank() ||
                 !url.startsWith("https://remotive.com/")
             ) {
+                invalid++;
                 continue;
             }
 
@@ -99,11 +111,13 @@ public class JobImportService {
                 company.length() > 255 ||
                 url.length() > 2048
             ) {
+                invalid++;
                 continue;
             }
 
             // Avoid duplicate listings.
             if (repository.existsByUrl(url)) {
+                duplicates++;
                 continue;
             }
 
@@ -136,6 +150,7 @@ public class JobImportService {
 
             // Reject irrelevant or senior positions.
             if (!eligibilityService.isEligible(job)) {
+                rejected++;
                 continue;
             }
 
@@ -158,6 +173,11 @@ public class JobImportService {
             repository.save(job);
             imported++;
         }
+
+        log.info(
+            "Remotive import: received={}, invalid={}, duplicates={}, rejected={}, inserted={}",
+            received, invalid, duplicates, rejected, imported
+        );
 
         return imported;
     }
